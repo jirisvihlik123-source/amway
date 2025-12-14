@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Amway — One Idea</title>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, Helvetica, Arial, sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7vw;
+    opacity: 0;
+    transition: opacity 1.0s ease;
+  }
+  .slide.active { opacity: 1; }
+
+  .content {
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .center { text-align: center; }
+
+  h1 {
+    font-size: clamp(2rem, 3.6vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin: 0 0 18px 0;
+    line-height: 1.15;
+  }
+
+  p {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.65;
+    opacity: 0.86;
+    margin: 0 0 14px 0;
+  }
+
+  .hint {
+    position: absolute;
+    bottom: 34px;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.35;
+    user-select: none;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0.8;
+    margin-bottom: 14px;
+  }
+
+  .cta {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 14px 24px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 999px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    transition: transform .15s ease, border-color .25s ease, opacity .25s ease;
+  }
+  .cta:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.60); }
+  .cta:active { transform: translateY(0px); opacity: 0.85; }
+
+  .small {
+    margin-top: 12px;
+    font-size: 12px;
+    opacity: 0.45;
+  }
+
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+    opacity: 0.92;
+  }
+  .tbl th, .tbl td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .tbl th {
+    text-align: left;
+    font-weight: 600;
+    opacity: 0.95;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 10px;
+  }
+  .card {
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 16px 16px;
+    background: rgba(255,255,255,0.02);
+  }
+  .card h3 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    opacity: 0.95;
+  }
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 820px) {
+    .content { text-align: center; }
+    .grid2 { grid-template-columns: 1fr; }
+    .tbl { font-size: 14px; }
+  }
+</style>
+</head>
+
+<body>
+  <div id="slides"></div>
+  <div class="hint">→ mezerník / šipky</div>
+
+<script>
+const TG_USERNAME = "Vojtech_Sucharda";
+
+const slidesContent = [
+`
+<div class="content">
+  <span class="badge">ONE IDEA</span>
+  <h1>Většina lidí nežije špatně.</h1>
+  <p>Jen žije pod svým potenciálem. Ne proto, že by byli líní… ale protože celý život mění čas za peníze.</p>
+</div>
+`,
+`
+<div class="content">
+  <span class="badge">REALITA</span>
+  <h1>Čas je jediná měna.</h1>
+  <p>Peníze můžeš vydělat znovu. Čas ne. Když systém vyžaduje, abys byl pořád přítomný, svoboda nepřijde.</p>
+</div>
+`,
+`
+<div class="content">
+  <span class="badge">CO JE AMWAY</span>
+  <h1>Distribuční systém.</h1>
+  <p>Firma vyrábí produkty a část hodnoty rozděluje lidem, kteří je používají a doporučují dál.</p>
+  <p>Celé to stojí na reálné spotřebě a obratu.</p>
+</div>
+`,
+`
+<div class="content">
+  <span class="badge">CO SE PRODÁVÁ</span>
+  <h1>Produkty denní potřeby.</h1>
+  <p>Drogerie, kosmetika, výživa, doplňky… věci, které si lidi kupují každý měsíc — jen obvykle jinde.</p>
+  <p>Běžná spotřeba se dá otočit do systému, kde se z ní dělí odměny.</p>
+</div>
+`,
+`
+<div class="content">
+  <span class="badge">JAK JDOU PENÍZE</span>
+  <h1>Placený jsi za obrat.</h1>
+  <p>Když se produkt koupí, vznikne obrat. Část zůstává firmě, část se rozděluje zpátky lidem v systému podle výkonu.</p>
+</div>
+`,
+
+/* ===== PROCENTA (BH) ===== */
+`
+<div class="content">
+  <span class="badge">PROCENTA</span>
+  <h1>Bonus podle B.h.</h1>
+  <table class="tbl">
+    <thead>
+      <tr><th>B.h.</th><th>Odměna</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>10000</td><td>21%</td></tr>
+      <tr><td>7000</td><td>18%</td></tr>
+      <tr><td>4000</td><td>15%</td></tr>
+      <tr><td>2400</td><td>12%</td></tr>
+      <tr><td>1200</td><td>9%</td></tr>
+      <tr><td>600</td><td>6%</td></tr>
+      <tr><td>200</td><td>3%</td></tr>
+    </tbody>
+  </table>
+</div>
+`,
+
+/* ===== LTS (WHAT IT IS) ===== */
+`
+<div class="content">
+  <span class="badge">LTS</span>
+  <h1>LTS</h1>
+  <p>LTS (Leadership Training Seminar) je oficiální event pro kvalifikované. Kombinace školení, strategie, leadershipu, uznání výsledků a networkingu.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Směr</h3>
+      <p>strategie, systém, plán</p>
+    </div>
+    <div class="card">
+      <h3>Skills</h3>
+      <p>komunikace, prezentace, práce s lidma</p>
+    </div>
+    <div class="card">
+      <h3>Network</h3>
+      <p>komunita, kontakty, spolupráce</p>
+    </div>
+    <div class="card">
+      <h3>Recognition</h3>
+      <p>uznání výkonu a výsledků</p>
+    </div>
+  </div>
+</div>
+`,
+
+/* ===== KAM SE JEZDÍ ===== */
+`
+<div class="content">
+  <span class="badge">KAM SE JEZDÍ</span>
+  <h1>Kde bylo / kde bude.</h1>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>LTS 2025 — Tenerife</h3>
+      <p>Evropská destinace pro kvalifikované (Performance Year 2025).</p>
+    </div>
+    <div class="card">
+      <h3>LTS 2026 — Bangkok</h3>
+      <p>Bangkok, Thajsko.</p>
+    </div>
+  </div>
+</div>
+`,
+
+`
+<div class="content">
+  <span class="badge">PRO KOHO TO JE</span>
+  <h1>Není to pro každého.</h1>
+  <p>Je to pro lidi, co chápou dlouhodobost, chtějí druhý příjem a jsou ochotní učit se komunikaci + pracovat s lidma normálně.</p>
+</div>
+`,
+
+`
+<div class="content center">
+  <span class="badge">KONTAKT</span>
+  <h1>Napiš mi.</h1>
+  <p>Krátce to projdeme a řeknu ti, jak to funguje v praxi.</p>
+  <a class="cta" href="https://t.me/${TG_USERNAME}" target="_blank" rel="noopener">Telegram</a>
+  <div class="small">@${TG_USERNAME}</div>
+</div>
+`
+];
+
+const slidesContainer = document.getElementById("slides");
+let current = 0;
+
+slidesContent.forEach((html, i) => {
+  const div = document.createElement("div");
+  div.className = "slide" + (i === 0 ? " active" : "");
+  div.innerHTML = html;
+  slidesContainer.appendChild(div);
+});
+
+const slides = document.querySelectorAll(".slide");
+
+function showSlide(index) {
+  slides.forEach(s => s.classList.remove("active"));
+  slides[index].classList.add("active");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") {
+    if (current < slides.length - 1) current++;
+    showSlide(current);
+  }
+  if (e.key === "ArrowLeft") {
+    if (current > 0) current--;
+    showSlide(current);
+  }
+});
+
+// Mobile: tap = next slide (ignore CTA/table taps)
+if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+  document.querySelector(".hint").innerHTML = "→ tapni pro pokračování";
+  document.addEventListener("click", (ev) => {
+    const el = ev.target;
+    if (el && el.closest && el.closest("a, button, table")) return;
+    if (current < slides.length - 1) current++;
+    showSlide(current);
+  });
+}
+</script>
+
+</body>
+</html>
+
